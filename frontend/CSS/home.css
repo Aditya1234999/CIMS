@@ -1,0 +1,256 @@
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+.welcome h1 {
+    font-size: 3rem;
+}
+
+.nav-links-area {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.nav-btn-secondary {
+    padding: 8px 18px;
+    border: 1.5px solid #009688;
+    background: transparent;
+    color: #009688;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: all 0.3s;
+}
+
+.nav-btn-secondary:hover {
+    background: #e0f2f1;
+    color: #00796b;
+    transform: translateY(-2px);
+}
+
+.nav-btn-faculty {
+    border-color: #4f46e5;
+    color: #4f46e5;
+}
+
+.nav-btn-primary {
+    padding: 8px 20px;
+    background: #009688;
+    border: 1.5px solid #009688;
+    color: #ffffff !important;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 12px rgba(0, 150, 136, 0.25);
+    transition: all 0.3s;
+}
+
+.nav-btn-primary:hover {
+    background: #00796b;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 150, 136, 0.4);
+}
+
+.hero-subtitle {
+    color: #475569;
+    font-size: 1.05rem;
+    margin-top: 15px;
+    font-weight: 500;
+    z-index: 2;
+    padding: 0 16px;
+}
+
+.hero-actions {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    z-index: 2;
+    padding: 0 16px;
+}
+
+.hero-btn {
+    padding: 12px 26px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.hero-btn-primary {
+    background: #009688;
+    color: #ffffff;
+    border: 2px solid #009688;
+    box-shadow: 0 6px 20px rgba(0, 150, 136, 0.3);
+}
+
+.hero-btn-primary:hover {
+    background: #00796b;
+    transform: translateY(-3px) scale(1.03);
+}
+
+.hero-btn-accent {
+    background: #f59e0b;
+    color: #ffffff;
+    border: 2px solid #f59e0b;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+}
+
+.hero-btn-accent:hover {
+    background: #d97706;
+    transform: translateY(-3px) scale(1.03);
+}
+
+.hero-btn-outline {
+    background: rgba(255, 255, 255, 0.9);
+    color: #009688;
+    border: 2px solid #009688;
+}
+
+.hero-btn-outline:hover {
+    background: #009688;
+    color: #ffffff;
+    transform: translateY(-3px);
+}
+
+.hero-btn-faculty {
+    border-color: #4f46e5;
+    color: #4f46e5;
+}
+
+.hero-btn-faculty:hover {
+    background: #4f46e5;
+    color: #ffffff;
+}
+
+.course-ask-hint {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: #ccfbf1;
+    text-decoration: underline;
+}
+
+.courses-cta {
+    margin-top: 50px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+/* Modal for Enquiry */
+.enquiry-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.55);
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    backdrop-filter: blur(4px);
+    padding: 16px;
+}
+
+.enquiry-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 30px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    position: relative;
+}
+
+.enquiry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+}
+
+.enquiry-header h3 {
+    margin: 0;
+    color: #00796b;
+}
+
+.enquiry-close-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.enquiry-field {
+    margin-bottom: 14px;
+}
+
+.enquiry-field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.enquiry-field input,
+.enquiry-field select,
+.enquiry-field textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.enquiry-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.enquiry-cancel-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.enquiry-submit-btn {
+    flex: 2;
+    padding: 10px;
+    background: #009688;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.site-footer {
+    background: #0f172a;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 28px 16px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.site-footer strong {
+    color: #ffffff;
+}

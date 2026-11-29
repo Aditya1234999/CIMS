@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | Balaji Computer Education & Aditya Typing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body class="student-body auth-page">
+
+    <div class="auth-card" style="max-width: 680px;">
+        <div class="auth-header">
+            <a href="/">
+                <img src="{{ url_for('static', filename='assets/Logo.png') }}" alt="Logo">
+            </a>
+            <h2>Student Registration</h2>
+            <p>Balaji Computer Education & Aditya Typing Institute</p>
+        </div>
+
+        {% if error %}
+        <div class="auth-alert auth-alert-error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="auth-alert auth-alert-success">
+            {{ success }}
+            <div style="margin-top: 10px;">
+                <a href="/student/login" class="btn-primary-action" style="padding: 8px 16px; font-size: 0.85rem;">Proceed to Student Login →</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <form action="/student/register" method="POST" id="regForm">
+            <!-- Full Name & DOB -->
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" name="name" placeholder="e.g. Rahul Ramesh Shinde" required value="{{ request.form.get('name', '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="dob">Date of Birth *</label>
+                    <input type="text" id="dob" name="dob" placeholder="dd/mm/yyyy" required value="{{ request.form.get('dob', '') }}">
+                </div>
+            </div>
+
+            <!-- Gender & Mobile -->
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="gender">Gender *</label>
+                    <select id="gender" name="gender" required>
+                        <option value="Male" {% if request.form.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if request.form.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+                        <option value="Other" {% if request.form.get('gender') == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="mobile">Mobile Number (10 Digits) *</label>
+                    <input type="tel" id="mobile" name="mobile" maxlength="10" placeholder="e.g. 9876543210" required pattern="[0-9]{10}" value="{{ request.form.get('mobile', '') }}">
+                </div>
+            </div>
+
+            <!-- Email & Address -->
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" placeholder="student@example.com" required value="{{ request.form.get('email', '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="address">Residential Address *</label>
+                    <input type="text" id="address" name="address" placeholder="e.g. Kedgaon, Ahilyanagar" required value="{{ request.form.get('address', '') }}">
+                </div>
+            </div>
+
+            <!-- Course & Batch Timing -->
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="course_name">Select Course *</label>
+                    <select id="course_name" name="course_name" required onchange="handleCourseChange()">
+                        {% for c in courses %}
+                        <option value="{{ c.course_name }}" data-fee="{{ c.total_fee }}" {% if request.form.get('course_name') == c.course_name %}selected{% endif %}>
+                            {{ c.course_name }} (Fees: ₹{{ c.total_fee|int }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="batch_timing">Preferred Batch Timing *</label>
+                    <select id="batch_timing" name="batch_timing" required>
+                        <option value="7:00 AM - 8:30 AM">7:00 AM - 8:30 AM (Morning)</option>
+                        <option value="8:30 AM - 10:00 AM" selected>8:30 AM - 10:00 AM (Morning)</option>
+                        <option value="10:00 AM - 11:30 AM">10:00 AM - 11:30 AM (Morning)</option>
+                        <option value="11:30 AM - 1:00 PM">11:30 AM - 1:00 PM (Noon)</option>
+                        <option value="1:00 PM - 2:30 PM">1:00 PM - 2:30 PM (Afternoon)</option>
+                        <option value="2:30 PM - 4:00 PM">2:30 PM - 4:00 PM (Afternoon)</option>
+                        <option value="4:00 PM - 5:30 PM">4:00 PM - 5:30 PM (Evening)</option>
+                        <option value="5:30 PM - 7:00 PM">5:30 PM - 7:00 PM (Evening)</option>
+                        <option value="7:00 PM - 8:30 PM">7:00 PM - 8:30 PM (Night)</option>
+                        <option value="8:00 PM - 9:30 PM">8:00 PM - 9:30 PM (Night)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Conditional Typing Mode -->
+            <div class="form-group" id="typingModeWrapper" style="display: none;">
+                <label for="typing_mode">Typing Examination Mode *</label>
+                <select id="typing_mode" name="typing_mode">
+                    <option value="Eng 30">English 30 WPM (GCC-TBC)</option>
+                    <option value="Eng 40">English 40 WPM (GCC-TBC)</option>
+                    <option value="Eng 50">English 50 WPM (GCC-TBC)</option>
+                    <option value="Marathi 30">Marathi 30 WPM (GCC-TBC)</option>
+                    <option value="Marathi 40">Marathi 40 WPM (GCC-TBC)</option>
+                    <option value="Hindi 30">Hindi 30 WPM (GCC-TBC)</option>
+                    <option value="Hindi 40">Hindi 40 WPM (GCC-TBC)</option>
+                </select>
+            </div>
+
+            <!-- Username & Passwords -->
+            <div class="form-group">
+                <label for="username">Username / Student Login ID *</label>
+                <input type="text" id="username" name="username" placeholder="Choose a unique username (e.g. rahul2026)" required minlength="4" value="{{ request.form.get('username', '') }}">
+                <small style="color: #64748b; font-size: 0.76rem;">You can also log in later using your registered mobile number.</small>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="password">Create Password *</label>
+                    <input type="password" id="password" name="password" placeholder="At least 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password *</label>
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required minlength="6">
+                </div>
+            </div>
+
+            <div class="auth-actions">
+                <button type="submit" class="btn-auth-submit">Register as Student</button>
+            </div>
+        </form>
+
+        <div class="auth-links">
+            Already registered? <a href="/student/login">Login to Student Portal</a>
+            <br><br>
+            <a href="/" style="color: #64748b;">← Back to Main Website</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            flatpickr("#dob", {
+                dateFormat: "d/m/Y",
+                maxDate: "today",
+                allowInput: true
+            });
+            handleCourseChange();
+        });
+
+        function handleCourseChange() {
+            const courseSelect = document.getElementById("course_name");
+            const typingWrapper = document.getElementById("typingModeWrapper");
+            if (courseSelect.value === "Computer Typing") {
+                typingWrapper.style.display = "block";
+            } else {
+                typingWrapper.style.display = "none";
+            }
+        }
+
+        document.getElementById('regForm').addEventListener('submit', function (e) {
+            const pwd = document.getElementById('password').value;
+            const cpwd = document.getElementById('confirm_password').value;
+            if (pwd !== cpwd) {
+                e.preventDefault();
+                alert('Passwords do not match! Please check and try again.');
+            }
+        });
+    </script>
+</body>
+</html>

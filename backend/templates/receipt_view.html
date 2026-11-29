@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fee Receipt - {{ receipt.receipt_number }} | Balaji Computer Education</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .receipt-container {
+            max-width: 780px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            padding: 40px;
+        }
+
+        .receipt-header-table {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .receipt-logo {
+            height: 75px;
+        }
+
+        .receipt-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px 30px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px 24px;
+            margin-bottom: 25px;
+            font-size: 0.92rem;
+        }
+
+        .receipt-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        .receipt-table th,
+        .receipt-table td {
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+        }
+
+        .receipt-table th {
+            background: #e0f2f1;
+            color: #004d40;
+            font-weight: 600;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white;
+            }
+            .receipt-container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body class="student-body">
+
+    <div class="no-print" style="background: #ffffff; border-bottom: 1px solid var(--border); padding: 12px 5%; display: flex; justify-content: space-between; align-items: center;">
+        {% if is_admin %}
+        <a href="/dashboard" class="btn-secondary-action">← Back to Admin Dashboard</a>
+        {% else %}
+        <a href="/student/dashboard" class="btn-secondary-action">← Back to Student Dashboard</a>
+        {% endif %}
+
+        <div style="display: flex; gap: 10px;">
+            <button onclick="window.print()" class="btn-secondary-action">🖨️ Print Receipt</button>
+            <a href="/student/receipt/pdf/{{ receipt.receipt_number }}" class="btn-primary-action">⬇️ Download PDF</a>
+        </div>
+    </div>
+
+    <div class="receipt-container">
+        <!-- Header -->
+        <div class="receipt-header-table">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <img src="{{ url_for('static', filename='assets/Logo.png') }}" alt="Logo" class="receipt-logo">
+                <div>
+                    <h2 style="margin: 0; color: #004d40; font-size: 1.45rem;">BALAJI COMPUTER EDUCATION</h2>
+                    <h3 style="margin: 2px 0 0 0; color: #d97706; font-size: 1.1rem;">& ADITYA TYPING INSTITUTE</h3>
+                    <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #64748b;">
+                        Govt. Regd. & ISO 9001:2015 Certified Center | Pune-Nagar Highway, Kedgaon, Ahilyanagar
+                    </p>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <span class="status-badge {% if 'FULLY' in receipt.status %}paid{% else %}partial{% endif %}" style="font-size: 0.88rem; padding: 6px 14px;">
+                    {{ receipt.status }}
+                </span>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h4 style="margin: 0; letter-spacing: 1px; color: #00796b; text-transform: uppercase;">Official Fee Payment Receipt</h4>
+        </div>
+
+        <!-- Metadata -->
+        <div class="receipt-meta-grid">
+            <div><b>Receipt Number:</b> <span style="color: #00796b;">{{ receipt.receipt_number }}</span></div>
+            <div><b>Payment Date:</b> {{ receipt.payment_date }}</div>
+            <div><b>Student ID:</b> {{ receipt.student_code }}</div>
+            <div><b>Student Name:</b> <b>{{ receipt.student_name }}</b></div>
+            <div><b>Course Enrolled:</b> {{ receipt.course_name }}</div>
+            <div><b>Course Duration:</b> {{ receipt.duration }}</div>
+            <div><b>Batch Timing:</b> {{ receipt.batch_timing }}</div>
+            <div><b>Academic Year:</b> {{ receipt.academic_year }}</div>
+            <div><b>Payment Mode:</b> {{ receipt.payment_mode }}</div>
+            <div><b>Contact Mobile:</b> {{ receipt.mobile }}</div>
+        </div>
+
+        <!-- Particulars -->
+        <table class="receipt-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">Sr.</th>
+                    <th>Particulars / Description</th>
+                    <th style="width: 120px;">Academic Year</th>
+                    <th style="width: 140px; text-align: right;">Amount (INR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Course Fee Installment Payment — {{ receipt.course_name }} ({{ receipt.remarks }})</td>
+                    <td>{{ receipt.academic_year }}</td>
+                    <td style="text-align: right; font-weight: 600; color: #166534;">₹{{ receipt.amount_paid|int }}</td>
+                </tr>
+                <tr style="background: #f8fafc;">
+                    <td colspan="3" style="text-align: right; font-weight: 600;">Total Course Fee:</td>
+                    <td style="text-align: right; font-weight: 700;">₹{{ receipt.total_fee|int }}</td>
+                </tr>
+                <tr style="background: #f0fdf4;">
+                    <td colspan="3" style="text-align: right; font-weight: 600;">Total Amount Paid (Cumulative):</td>
+                    <td style="text-align: right; font-weight: 700; color: #16a34a;">₹{{ receipt.total_paid|int }}</td>
+                </tr>
+                <tr style="background: {% if receipt.remaining_fee > 0 %}#fff7ed{% else %}#f0fdf4{% endif %};">
+                    <td colspan="3" style="text-align: right; font-weight: 600;">Remaining Balance Due:</td>
+                    <td style="text-align: right; font-weight: 700; color: {% if receipt.remaining_fee > 0 %}#dc2626{% else %}#16a34a{% endif %};">
+                        ₹{{ receipt.remaining_fee|int }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Footer / Signatures -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; padding-top: 20px; border-top: 1px dashed #cbd5e1;">
+            <div style="font-size: 0.78rem; color: #64748b; line-height: 1.5; max-width: 380px;">
+                <b>Note:</b><br/>
+                1. This receipt is computer-generated and verified with PostgreSQL database.<br/>
+                2. Fees once paid are non-refundable and non-transferable.<br/>
+                3. Keep this receipt for official course completion and certificate issuance.
+            </div>
+            <div style="text-align: center;">
+                <br/><br/>
+                <div style="border-top: 1px solid #334155; width: 200px; margin-bottom: 4px;"></div>
+                <b style="font-size: 0.85rem; color: #1e293b;">Authorized Signatory / Center Head</b><br/>
+                <span style="font-size: 0.75rem; color: #64748b;">Balaji Computer Education</span>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

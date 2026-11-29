@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate - {{ cert.student_name }} | Balaji Computer Education</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .cert-outer-frame {
+            max-width: 950px;
+            margin: 40px auto;
+            background: #ffffff;
+            border: 6px solid #d97706;
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.12);
+        }
+
+        .cert-inner-frame {
+            border: 2px solid #009688;
+            padding: 40px 50px;
+            text-align: center;
+            background: #fffdfa;
+            position: relative;
+        }
+
+        .cert-inst-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.85rem;
+            color: #004d40;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .cert-inst-sub {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            color: #d97706;
+            margin: 4px 0 0 0;
+            font-weight: 600;
+        }
+
+        .cert-student-name {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: #0f172a;
+            margin: 10px 0;
+            font-weight: 700;
+            border-bottom: 2px solid #009688;
+            display: inline-block;
+            padding: 0 30px 4px;
+        }
+
+        .cert-course-name {
+            font-size: 1.6rem;
+            color: #004d40;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .cert-citation {
+            font-size: 0.96rem;
+            color: #334155;
+            max-width: 750px;
+            margin: 15px auto 25px;
+            line-height: 1.65;
+            font-style: italic;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white;
+            }
+            .cert-outer-frame {
+                box-shadow: none;
+                margin: 0 auto;
+                border-width: 4px;
+            }
+        }
+    </style>
+</head>
+<body class="student-body">
+
+    <div class="no-print" style="background: #ffffff; border-bottom: 1px solid var(--border); padding: 12px 5%; display: flex; justify-content: space-between; align-items: center;">
+        {% if is_admin %}
+        <a href="/dashboard" class="btn-secondary-action">← Back to Admin Dashboard</a>
+        {% else %}
+        <a href="/student/dashboard" class="btn-secondary-action">← Back to Student Dashboard</a>
+        {% endif %}
+
+        <div style="display: flex; gap: 10px;">
+            <button onclick="window.print()" class="btn-secondary-action">🖨️ Print Certificate</button>
+            <a href="/student/certificate/pdf" class="btn-primary-action">⬇️ Download PDF Certificate</a>
+        </div>
+    </div>
+
+    <div class="cert-outer-frame">
+        <div class="cert-inner-frame">
+            
+            <img src="{{ url_for('static', filename='assets/Logo.png') }}" alt="Logo" style="height: 70px; margin-bottom: 10px;">
+            
+            <h1 class="cert-inst-title">BALAJI COMPUTER EDUCATION</h1>
+            <h2 class="cert-inst-sub">& ADITYA TYPING INSTITUTE</h2>
+            <p style="margin: 4px 0 15px 0; font-size: 0.8rem; color: #64748b;">
+                Govt. Recognized & ISO 9001:2015 Certified Computer Training Center | Kedgaon, Ahilyanagar
+            </p>
+
+            <div style="background: #f0fdfa; border-top: 1.5px solid #009688; border-bottom: 1.5px solid #009688; padding: 6px 0; margin: 15px 0;">
+                <span style="font-family: 'Cinzel', serif; font-size: 1.15rem; color: #00796b; font-weight: 700; letter-spacing: 2px;">
+                    ✦ CERTIFICATE OF EXCELLENCE & COMPLETION ✦
+                </span>
+            </div>
+
+            <p style="font-size: 0.95rem; color: #64748b; font-style: italic; margin-bottom: 6px;">This is to proudly certify that</p>
+            
+            <div class="cert-student-name">{{ cert.student_name }}</div>
+            <p style="margin: 4px 0 10px 0; font-size: 0.88rem; color: #475569;">
+                Registration ID: <b>{{ cert.student_code }}</b>
+            </p>
+
+            <p style="font-size: 0.95rem; color: #64748b; font-style: italic; margin: 8px 0 4px 0;">
+                has successfully completed the prescribed curriculum and practical examinations for
+            </p>
+
+            <div class="cert-course-name">
+                {{ cert.course_name }}{% if cert.typing_mode and 'Typing' in cert.course_name %} ({{ cert.typing_mode }}){% endif %}
+            </div>
+
+            <!-- AI Citation wording -->
+            <p class="cert-citation">
+                "{{ cert.citation }}"
+            </p>
+
+            <!-- Metadata Strip -->
+            <div style="display: flex; justify-content: space-around; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 35px; font-size: 0.88rem; max-width: 780px; margin-left: auto; margin-right: auto;">
+                <div><b>Course Duration:</b> {{ cert.duration }}</div>
+                <div><b>Completion Date:</b> {{ cert.completion_date }}</div>
+                <div><b>Result / Grade:</b> <span style="color: #16a34a; font-weight: 700;">{{ cert.grade }}</span></div>
+                <div><b>Certificate No:</b> <span style="color: #004d40; font-weight: 700;">{{ cert.certificate_number }}</span></div>
+            </div>
+
+            <!-- Signatures & Verification -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; padding: 0 20px;">
+                <div style="text-align: left; font-size: 0.8rem; color: #64748b;">
+                    <b>Verification Code:</b><br/>
+                    <span style="font-size: 1rem; color: #00796b; font-weight: 700;">{{ cert.verification_code }}</span><br/>
+                    Verified Institute Credential
+                </div>
+
+                <div style="text-align: center;">
+                    <div style="border-top: 1px solid #334155; width: 170px; margin-bottom: 4px;"></div>
+                    <b style="font-size: 0.85rem; color: #1e293b;">Course Instructor</b><br/>
+                    <span style="font-size: 0.72rem; color: #64748b;">Dept. of IT & Computer Studies</span>
+                </div>
+
+                <div style="text-align: center;">
+                    <div style="border-top: 1px solid #334155; width: 170px; margin-bottom: 4px;"></div>
+                    <b style="font-size: 0.85rem; color: #1e293b;">Center Director</b><br/>
+                    <span style="font-size: 0.72rem; color: #64748b;">Balaji Computer Education</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

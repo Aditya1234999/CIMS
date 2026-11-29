@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balaji Computer Education & Aditya Typing Institute</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <link rel="stylesheet" href="CSS/chatbot.css">
+    <link rel="stylesheet" href="CSS/home.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo-area">
+            <img src="assets/Logo.png" alt="Institute Logo">
+            <div class="marquee-container">
+                <span class="marquee-text"><b>Source of Knowledge</b> &nbsp;&nbsp;&nbsp;&nbsp; <b>Source of Knowledge</b></span>
+            </div>
+        </div>
+
+        <div class="nav-links-area">
+            <a href="/login" data-backend-route="/login" class="nav-btn-secondary">Admin Login</a>
+            <a href="/faculty/login" data-backend-route="/faculty/login" class="nav-btn-secondary nav-btn-faculty">Faculty Login</a>
+            <a href="/student/login" data-backend-route="/student/login" class="nav-btn-secondary">Student Login</a>
+            <a href="/student/register" data-backend-route="/student/register" class="nav-btn-primary">Student Registration</a>
+        </div>
+    </header>
+
+    <!-- WELCOME SECTION -->
+    <section class="welcome">
+        <div class="typing-container">
+            <h1 class="main-title typing-main">Balaji Computer Education</h1>
+            <div class="connector">&amp;</div>
+            <h2 class="sub-title reveal-text">Aditya Typing Institute</h2>
+        </div>
+
+        <p class="hero-subtitle">
+            Govt. Recognized &amp; ISO Certified Computer Training Center | Kedgaon, Ahilyanagar
+        </p>
+
+        <div class="hero-actions">
+            <a href="/student/register" data-backend-route="/student/register" class="hero-btn hero-btn-accent">🎓 Register as Student</a>
+            <a href="/student/login" data-backend-route="/student/login" class="hero-btn hero-btn-primary">👤 Student Portal Login</a>
+            <a href="/faculty/login" data-backend-route="/faculty/login" class="hero-btn hero-btn-outline hero-btn-faculty">👨‍🏫 Faculty Attendance Login</a>
+            <button type="button" onclick="toggleAdmissionChatbot()" class="hero-btn hero-btn-outline">🤖 Ask AI Admission Assistant</button>
+        </div>
+    </section>
+
+    <!-- COURSES SECTION -->
+    <section class="courses">
+        <h2>Certified Courses Offered</h2>
+
+        <div class="course-list">
+            <div class="course-card" onclick="askAboutCourse('MSCIT')">
+                MSCIT
+                <div class="course-popup">
+                    <h3>MSCIT</h3>
+                    <p><b>Duration:</b> 3 Months</p>
+                    <p><b>Fees:</b> ₹5000</p>
+                    <span class="course-ask-hint">Click to Ask AI →</span>
+                </div>
+            </div>
+
+            <div class="course-card" onclick="askAboutCourse('Computer Typing')">
+                Computer Typing
+                <div class="course-popup">
+                    <h3>Computer Typing</h3>
+                    <p><b>Duration:</b> 6 Months</p>
+                    <p><b>Fees:</b> ₹7000</p>
+                    <span class="course-ask-hint">Click to Ask AI →</span>
+                </div>
+            </div>
+
+            <div class="course-card" onclick="askAboutCourse('Tally')">
+                Tally with GST
+                <div class="course-popup">
+                    <h3>Tally with GST</h3>
+                    <p><b>Duration:</b> 3 Months</p>
+                    <p><b>Fees:</b> ₹4000</p>
+                    <span class="course-ask-hint">Click to Ask AI →</span>
+                </div>
+            </div>
+
+            <div class="course-card" onclick="askAboutCourse('Advance Excel')">
+                Advance Excel
+                <div class="course-popup">
+                    <h3>Advance Excel</h3>
+                    <p><b>Duration:</b> 3 Months</p>
+                    <p><b>Fees:</b> ₹5000</p>
+                    <span class="course-ask-hint">Click to Ask AI →</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="courses-cta">
+            <a href="/student/register" data-backend-route="/student/register" class="hero-btn hero-btn-primary">Proceed to Student Registration →</a>
+            <button type="button" onclick="openEnquiryModal()" class="hero-btn hero-btn-outline">📝 Submit Admission Enquiry</button>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <strong>Balaji Computer Education &amp; Aditya Typing Institute</strong><br>
+        Opp. State Bank of India, Pune-Nagar Highway, Kedgaon, Ahilyanagar, Maharashtra 414005<br>
+        Phone: +91 9370055057 / +91 9393909090 | Email: balajicomputer.kedgaon@gmail.com
+    </footer>
+
+    <!-- AI ADMISSION ASSISTANT WIDGET -->
+    <button type="button" class="chatbot-toggler" onclick="toggleAdmissionChatbot()" title="AI Admission Assistant">
+        <span class="chat-icon">💬</span>
+        <span class="close-icon">✕</span>
+    </button>
+    <div class="chatbot-badge-label" id="admissionChatLabel" onclick="toggleAdmissionChatbot()">AI Admission Assistant 💬</div>
+
+    <div class="chatbot-window" id="admissionChatWindow">
+        <div class="chatbot-header">
+            <div class="chatbot-header-info">
+                <div class="chatbot-avatar">🎓</div>
+                <div class="chatbot-title">
+                    <h4>AI Admission Assistant</h4>
+                    <p><span class="status-dot"></span> Balaji &amp; Aditya Institute</p>
+                </div>
+            </div>
+            <button type="button" class="chatbot-close-btn" onclick="toggleAdmissionChatbot()">✕</button>
+        </div>
+
+        <div class="chatbot-messages" id="admissionChatMessages">
+            <div class="chat-bubble bot">
+                <p>Hello! Welcome to <b>Balaji Computer Education &amp; Aditya Typing Institute</b>! 🎓</p>
+                <p>I can help you with courses, fees, durations, batch timings, and registration. How can I help you today?</p>
+            </div>
+        </div>
+
+        <div class="chat-suggestions" id="admissionSuggestions">
+            <button type="button" class="suggestion-chip" onclick="sendQuickAdmissionMsg('What courses are available?')">Available Courses?</button>
+            <button type="button" class="suggestion-chip" onclick="sendQuickAdmissionMsg('What are the course fees?')">Course Fees?</button>
+            <button type="button" class="suggestion-chip" onclick="sendQuickAdmissionMsg('Show batch timings')">Batch Timings?</button>
+            <button type="button" class="suggestion-chip" onclick="sendQuickAdmissionMsg('What documents are required?')">Required Documents?</button>
+            <button type="button" class="suggestion-chip" onclick="sendQuickAdmissionMsg('I want admission')">I want admission</button>
+        </div>
+
+        <div class="chatbot-input-area">
+            <input type="text" id="admissionInput" placeholder="Ask any admission or course question..." onkeydown="if(event.key === 'Enter') sendAdmissionMsg()">
+            <button type="button" class="chatbot-send-btn" onclick="sendAdmissionMsg()">➤</button>
+        </div>
+    </div>
+
+    <!-- ENQUIRY MODAL -->
+    <div id="enquiryModal" class="enquiry-modal">
+        <div class="enquiry-card">
+            <div class="enquiry-header">
+                <h3>Admission Enquiry Form</h3>
+                <button type="button" class="enquiry-close-btn" onclick="closeEnquiryModal()">✕</button>
+            </div>
+
+            <form id="enquiryForm" onsubmit="submitEnquiry(event)">
+                <div class="enquiry-field">
+                    <label for="enqName">Your Name *</label>
+                    <input type="text" id="enqName" required placeholder="Enter full name">
+                </div>
+
+                <div class="enquiry-field">
+                    <label for="enqMobile">Mobile Number *</label>
+                    <input type="tel" id="enqMobile" required maxlength="10" placeholder="10-digit mobile number">
+                </div>
+
+                <div class="enquiry-field">
+                    <label for="enqEmail">Email Address</label>
+                    <input type="email" id="enqEmail" placeholder="your.email@example.com">
+                </div>
+
+                <div class="enquiry-field">
+                    <label for="enqCourse">Interested Course</label>
+                    <select id="enqCourse">
+                        <option value="MSCIT">MSCIT (₹5000 - 3 Months)</option>
+                        <option value="Computer Typing">Computer Typing (₹7000 - 6 Months)</option>
+                        <option value="Tally">Tally with GST (₹4000 - 3 Months)</option>
+                        <option value="Advance Excel">Advance Excel (₹5000 - 3 Months)</option>
+                    </select>
+                </div>
+
+                <div class="enquiry-field">
+                    <label for="enqMessage">Message / Questions</label>
+                    <textarea id="enqMessage" placeholder="Any specific requirements or preferred batch timing?" rows="3"></textarea>
+                </div>
+
+                <div class="enquiry-actions">
+                    <button type="button" class="enquiry-cancel-btn" onclick="closeEnquiryModal()">Cancel</button>
+                    <button type="submit" id="enqSubmitBtn" class="enquiry-submit-btn">Submit Enquiry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="JS/script.js"></script>
+    <script src="JS/home.js"></script>
+</body>
+
+</html>

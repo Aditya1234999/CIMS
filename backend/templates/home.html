@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balaji Computer Education & Aditya Typing Institute</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+    <!-- Google Fonts for Professional Look -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .welcome h1 {
+            font-size: 3rem;
+        }
+
+        .nav-links-area {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn-secondary {
+            padding: 8px 18px;
+            border: 1.5px solid #009688;
+            background: transparent;
+            color: #009688;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: all 0.3s;
+        }
+
+        .nav-btn-secondary:hover {
+            background: #e0f2f1;
+            color: #00796b;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn-primary {
+            padding: 8px 20px;
+            background: #009688;
+            border: 1.5px solid #009688;
+            color: #ffffff !important;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.88rem;
+            box-shadow: 0 4px 12px rgba(0, 150, 136, 0.25);
+            transition: all 0.3s;
+        }
+
+        .nav-btn-primary:hover {
+            background: #00796b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 150, 136, 0.4);
+        }
+
+        .hero-actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .hero-btn {
+            padding: 12px 26px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero-btn-primary {
+            background: #009688;
+            color: #ffffff;
+            border: 2px solid #009688;
+            box-shadow: 0 6px 20px rgba(0, 150, 136, 0.3);
+        }
+
+        .hero-btn-primary:hover {
+            background: #00796b;
+            transform: translateY(-3px) scale(1.03);
+        }
+
+        .hero-btn-accent {
+            background: #f59e0b;
+            color: #ffffff;
+            border: 2px solid #f59e0b;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .hero-btn-accent:hover {
+            background: #d97706;
+            transform: translateY(-3px) scale(1.03);
+        }
+
+        .hero-btn-outline {
+            background: rgba(255, 255, 255, 0.9);
+            color: #009688;
+            border: 2px solid #009688;
+        }
+
+        .hero-btn-outline:hover {
+            background: #009688;
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+
+        /* Modal for Enquiry */
+        .enquiry-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.55);
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            backdrop-filter: blur(4px);
+        }
+
+        .enquiry-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo-area">
+            <img src="{{ url_for('static', filename='assets/Logo.png') }}" alt="Institute Logo">
+            <!-- Scrolling Text -->
+            <div class="marquee-container">
+                <span class="marquee-text"><b>Source of Knowledge</b> &nbsp;&nbsp;&nbsp;&nbsp; <b>Source of Knowledge</b></span>
+            </div>
+        </div>
+
+        <!-- Links to login routes & Student Portal -->
+        <div class="nav-links-area">
+            <a href="/login" class="nav-btn-secondary">Admin Login</a>
+            <a href="/faculty/login" class="nav-btn-secondary" style="border-color: #4f46e5; color: #4f46e5;">Faculty Login</a>
+            <a href="/student/login" class="nav-btn-secondary">Student Login</a>
+            <a href="/student/register" class="nav-btn-primary">Student Registration</a>
+        </div>
+    </header>
+
+    <!-- WELCOME SECTION -->
+    <section class="welcome">
+        <div class="typing-container">
+            <!-- Line 1: Main Institute -->
+            <h1 class="main-title typing-main">Balaji Computer Education</h1>
+
+            <!-- Line 2: Ampersand -->
+            <div class="connector">&</div>
+
+            <!-- Line 3: Aditya -->
+            <h2 class="sub-title reveal-text">Aditya Typing Institute</h2>
+        </div>
+
+        <p style="color: #475569; font-size: 1.05rem; margin-top: 15px; font-weight: 500; z-index: 2;">
+            Govt. Recognized & ISO Certified Computer Training Center | Kedgaon, Ahilyanagar
+        </p>
+
+        <!-- Main Portal CTA Buttons -->
+        <div class="hero-actions">
+            <a href="/student/register" class="hero-btn hero-btn-accent">🎓 Register as Student</a>
+            <a href="/student/login" class="hero-btn hero-btn-primary">👤 Student Portal Login</a>
+            <a href="/faculty/login" class="hero-btn hero-btn-outline" style="border-color: #4f46e5; color: #4f46e5;">👨‍🏫 Faculty Attendance Login</a>
+            <button onclick="toggleAdmissionChatbot()" class="hero-btn hero-btn-outline">🤖 Ask AI Admission Assistant</button>
+        </div>
+    </section>
+
+    <!-- COURSES SECTION -->
+    <section class="courses">
+        <h2>Certified Courses Offered</h2>
+
+        <div class="course-list">
+
+            <!-- MSCIT -->
+            <div class="course-card" onclick="askAboutCourse('MSCIT')">
+                MSCIT
+                <div class="course-popup">
+                    <h3>MSCIT</h3>
+                    <p><b>Duration:</b> 3 Months</p>
+                    <p><b>Fees:</b> ₹5000</p>
+                    <span style="margin-top: 10px; font-size: 0.8rem; color: #ccfbf1; text-decoration: underline;">Click to Ask AI →</span>
+                </div>
+            </div>
+
+            <!-- Typing -->
+            <div class="course-card" onclick="askAboutCourse('Computer Typing')">
+                Computer Typing
+                <div class="course-popup">
+                    <h3>Computer Typing</h3>
+                    <p><b>Duration:</b> 6 Months</p>
+                    <p><b>Fees:</b> ₹7000</p>
+                    <span style="margin-top: 10px; font-size: 0.8rem; color: #ccfbf1; text-decoration: underline;">Click to Ask AI →</span>
+                </div>
+            </div>
+
+            <!-- Tally -->
+            <div class="course-card" onclick="askAboutCourse('Tally')">
+                Tally with GST
+                <div class="course-popup">
+                    <h3>Tally with GST</h3>
+                    <p><b>Duration:</b> 3 Months</p>
+                    <p><b>Fees:</b> ₹4000</p>
+                    <span style="margin-top: 10px; font-size: 0.8rem; color: #ccfbf1; text-decoration: underline;">Click to Ask AI →</span>
+                </div>
+            </div>
+
+            <!-- Advance Excel -->
+            <div class="course-card" onclick="askAboutCourse('Advance Excel')">
+                Advance Excel
+                <div class="course-popup">
+                    <h3>Advance Excel</h3>
+                    <p><b>Duration:</b> 3 Months</p>
+                    <p><b>Fees:</b> ₹5000</p>
+                    <span style="margin-top: 10px; font-size: 0.8rem; color: #ccfbf1; text-decoration: underline;">Click to Ask AI →</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="margin-top: 50px; display: flex; justify-content: center; gap: 20px;">
+            <a href="/student/register" class="hero-btn hero-btn-primary" style="padding: 12px 30px;">Proceed to Student Registration →</a>
+            <button onclick="openEnquiryModal()" class="hero-btn hero-btn-outline" style="cursor: pointer;">📝 Submit Admission Enquiry</button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- FEATURE 2: AI ADMISSION ASSISTANT WIDGET -->
+    <!-- ========================================== -->
+    <button class="chatbot-toggler" onclick="toggleAdmissionChatbot()" title="AI Admission Assistant">
+        <span class="chat-icon">💬</span>
+        <span class="close-icon">✕</span>
+    </button>
+    <div class="chatbot-badge-label" id="admissionChatLabel" onclick="toggleAdmissionChatbot()">AI Admission Assistant 💬</div>
+
+    <div class="chatbot-window" id="admissionChatWindow">
+        <div class="chatbot-header">
+            <div class="chatbot-header-info">
+                <div class="chatbot-avatar">🎓</div>
+                <div class="chatbot-title">
+                    <h4>AI Admission Assistant</h4>
+                    <p><span class="status-dot"></span> Balaji & Aditya Institute</p>
+                </div>
+            </div>
+            <button class="chatbot-close-btn" onclick="toggleAdmissionChatbot()">✕</button>
+        </div>
+
+        <div class="chatbot-messages" id="admissionChatMessages">
+            <div class="chat-bubble bot">
+                <p>Hello! Welcome to <b>Balaji Computer Education & Aditya Typing Institute</b>! 🎓</p>
+                <p>I can help you with courses, fees, durations, batch timings, and registration. How can I help you today?</p>
+            </div>
+        </div>
+
+        <!-- Suggestion Chips -->
+        <div class="chat-suggestions" id="admissionSuggestions">
+            <button class="suggestion-chip" onclick="sendQuickAdmissionMsg('What courses are available?')">Available Courses?</button>
+            <button class="suggestion-chip" onclick="sendQuickAdmissionMsg('What are the course fees?')">Course Fees?</button>
+            <button class="suggestion-chip" onclick="sendQuickAdmissionMsg('Show batch timings')">Batch Timings?</button>
+            <button class="suggestion-chip" onclick="sendQuickAdmissionMsg('What documents are required?')">Required Documents?</button>
+            <button class="suggestion-chip" onclick="sendQuickAdmissionMsg('I want admission')">I want admission</button>
+        </div>
+
+        <div class="chatbot-input-area">
+            <input type="text" id="admissionInput" placeholder="Ask any admission or course question..." onkeydown="if(event.key === 'Enter') sendAdmissionMsg()">
+            <button class="chatbot-send-btn" onclick="sendAdmissionMsg()">➤</button>
+        </div>
+    </div>
+
+    <!-- ENQUIRY MODAL -->
+    <div id="enquiryModal" class="enquiry-modal">
+        <div class="enquiry-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
+                <h3 style="margin: 0; color: #00796b;">Admission Enquiry Form</h3>
+                <button onclick="closeEnquiryModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">✕</button>
+            </div>
+
+            <form id="enquiryForm" onsubmit="submitEnquiry(event)">
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">Your Name *</label>
+                    <input type="text" id="enqName" required placeholder="Enter full name" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">Mobile Number *</label>
+                    <input type="tel" id="enqMobile" required maxlength="10" placeholder="10-digit mobile number" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">Email Address</label>
+                    <input type="email" id="enqEmail" placeholder="your.email@example.com" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">Interested Course</label>
+                    <select id="enqCourse" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;">
+                        <option value="MSCIT">MSCIT (₹5000 - 3 Months)</option>
+                        <option value="Computer Typing">Computer Typing (₹7000 - 6 Months)</option>
+                        <option value="Tally">Tally with GST (₹4000 - 3 Months)</option>
+                        <option value="Advance Excel">Advance Excel (₹5000 - 3 Months)</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">Message / Questions</label>
+                    <textarea id="enqMessage" placeholder="Any specific requirements or preferred batch timing?" rows="3" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" onclick="closeEnquiryModal()" style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; cursor: pointer;">Cancel</button>
+                    <button type="submit" id="enqSubmitBtn" style="flex: 2; padding: 10px; background: #009688; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Submit Enquiry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        function toggleAdmissionChatbot() {
+            const win = document.getElementById('admissionChatWindow');
+            const toggler = document.querySelector('.chatbot-toggler');
+            const label = document.getElementById('admissionChatLabel');
+            win.classList.toggle('open');
+            toggler.classList.toggle('active');
+            if (win.classList.contains('open')) {
+                label.style.display = 'none';
+            } else {
+                label.style.display = 'block';
+            }
+        }
+
+        function askAboutCourse(courseName) {
+            if (!document.getElementById('admissionChatWindow').classList.contains('open')) {
+                toggleAdmissionChatbot();
+            }
+            sendQuickAdmissionMsg('Tell me about ' + courseName);
+        }
+
+        function sendQuickAdmissionMsg(text) {
+            document.getElementById('admissionInput').value = text;
+            sendAdmissionMsg();
+        }
+
+        async function sendAdmissionMsg() {
+            const input = document.getElementById('admissionInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            const container = document.getElementById('admissionChatMessages');
+
+            // User bubble
+            const userBubble = document.createElement('div');
+            userBubble.className = 'chat-bubble user';
+            userBubble.innerText = query;
+            container.appendChild(userBubble);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Typing indicator
+            const typingBubble = document.createElement('div');
+            typingBubble.className = 'chat-bubble bot';
+            typingBubble.innerHTML = '<div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+            container.appendChild(typingBubble);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat/admission', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: query })
+                });
+                const data = await res.json();
+                container.removeChild(typingBubble);
+
+                const botBubble = document.createElement('div');
+                botBubble.className = 'chat-bubble bot';
+                let formatted = data.reply.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br/>');
+                botBubble.innerHTML = formatted;
+
+                // Action buttons (e.g. Register as Student, Enquiry)
+                if (data.action === 'register') {
+                    const btn = document.createElement('a');
+                    btn.href = data.action_url || '/student/register';
+                    btn.className = 'chat-action-btn';
+                    btn.innerText = '📝 ' + (data.action_label || 'Register as Student');
+                    botBubble.appendChild(document.createElement('br'));
+                    botBubble.appendChild(btn);
+                } else if (data.action === 'enquiry') {
+                    const btn = document.createElement('button');
+                    btn.className = 'chat-action-btn';
+                    btn.innerText = '✉️ ' + (data.action_label || 'Submit Admission Enquiry');
+                    btn.onclick = openEnquiryModal;
+                    botBubble.appendChild(document.createElement('br'));
+                    botBubble.appendChild(btn);
+                }
+
+                container.appendChild(botBubble);
+                container.scrollTop = container.scrollHeight;
+
+                // Suggestion chips
+                if (data.suggestions && data.suggestions.length > 0) {
+                    const sugBox = document.getElementById('admissionSuggestions');
+                    sugBox.innerHTML = '';
+                    data.suggestions.forEach(s => {
+                        const btn = document.createElement('button');
+                        btn.className = 'suggestion-chip';
+                        btn.innerText = s;
+                        btn.onclick = () => sendQuickAdmissionMsg(s);
+                        sugBox.appendChild(btn);
+                    });
+                }
+            } catch (err) {
+                container.removeChild(typingBubble);
+                const botBubble = document.createElement('div');
+                botBubble.className = 'chat-bubble bot';
+                botBubble.innerText = 'Could not reach the assistant server. Please check your connection.';
+                container.appendChild(botBubble);
+            }
+        }
+
+        // Enquiry Modal functions
+        function openEnquiryModal() {
+            document.getElementById('enquiryModal').style.display = 'flex';
+        }
+
+        function closeEnquiryModal() {
+            document.getElementById('enquiryModal').style.display = 'none';
+        }
+
+        async function submitEnquiry(e) {
+            e.preventDefault();
+            const btn = document.getElementById('enqSubmitBtn');
+            btn.innerText = 'Submitting...';
+            btn.disabled = true;
+
+            const payload = {
+                name: document.getElementById('enqName').value,
+                mobile: document.getElementById('enqMobile').value,
+                email: document.getElementById('enqEmail').value,
+                course_name: document.getElementById('enqCourse').value,
+                message: document.getElementById('enqMessage').value
+            };
+
+            try {
+                const res = await fetch('/api/admission/enquiry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Thank you! Your admission enquiry has been submitted. Our counselor will contact you shortly.');
+                    closeEnquiryModal();
+                    document.getElementById('enquiryForm').reset();
+                } else {
+                    alert('Error: ' + (data.error || 'Submission failed'));
+                }
+            } catch (err) {
+                alert('Submission failed. Please try again.');
+            } finally {
+                btn.innerText = 'Submit Enquiry';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

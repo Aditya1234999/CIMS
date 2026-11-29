@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Login | Balaji Computer Education & Aditya Typing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .faculty-badge {
+            display: inline-block;
+            background: #ede9fe;
+            color: #4f46e5;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 50px;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            border: 1px solid #c7d2fe;
+        }
+        .btn-faculty-submit {
+            width: 100%;
+            background: #4f46e5;
+            color: #ffffff;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        .btn-faculty-submit:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4);
+        }
+        .creds-hint {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 20px;
+            font-size: 0.84rem;
+            color: #475569;
+            text-align: left;
+        }
+    </style>
+</head>
+<body class="student-body auth-page">
+
+    <div class="auth-card" style="max-width: 440px; border-top: 5px solid #4f46e5;">
+        <div class="auth-header">
+            <a href="/">
+                <img src="{{ url_for('static', filename='assets/Logo.png') }}" alt="Logo" style="height: 75px; margin-bottom: 10px;">
+            </a>
+            <br>
+            <span class="faculty-badge">👨‍🏫 FACULTY INSTRUCTOR PORTAL</span>
+            <h2 style="color: #1e293b; margin-bottom: 5px;">Faculty Sign In</h2>
+            <p style="color: #64748b; font-size: 0.9rem;">Mark day-wise attendance for students and track daily sessions</p>
+        </div>
+
+        {% if error %}
+        <div class="auth-alert auth-alert-error" style="background: #fee2e2; color: #991b1b; border: 1px solid #f87171; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem;">
+            ⚠️ {{ error }}
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="auth-alert auth-alert-success" style="background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem;">
+            ✅ {{ success }}
+        </div>
+        {% endif %}
+
+        <form action="/faculty/login" method="POST">
+            <div class="form-group" style="text-align: left; margin-bottom: 18px;">
+                <label for="username" style="display: block; font-weight: 500; font-size: 0.9rem; color: #334155; margin-bottom: 6px;">Faculty Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter username (faculty)" required autofocus value="{{ request.form.get('username', 'faculty') }}"
+                       style="width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none; transition: 0.3s;">
+            </div>
+
+            <div class="form-group" style="text-align: left; margin-bottom: 22px;">
+                <label for="password" style="display: block; font-weight: 500; font-size: 0.9rem; color: #334155; margin-bottom: 6px;">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required
+                       style="width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none; transition: 0.3s;">
+            </div>
+
+            <button type="submit" class="btn-faculty-submit">Sign In to Faculty Portal →</button>
+        </form>
+
+        <div class="creds-hint">
+            <strong>Default Credentials:</strong><br>
+            Username: <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; color: #0f172a; font-weight: 600;">faculty</code> &nbsp;|&nbsp;
+            Password: <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; color: #0f172a; font-weight: 600;">123</code>
+        </div>
+
+        <div class="auth-links" style="margin-top: 25px; border-top: 1px solid #f1f5f9; padding-top: 18px; font-size: 0.88rem;">
+            <a href="/login" style="color: #64748b; text-decoration: none;">Admin Login</a> &nbsp;|&nbsp;
+            <a href="/student/login" style="color: #009688; text-decoration: none; font-weight: 600;">Student Portal</a> &nbsp;|&nbsp;
+            <a href="/" style="color: #64748b; text-decoration: none;">← Back to Home</a>
+        </div>
+    </div>
+
+</body>
+</html>

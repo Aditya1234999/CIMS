@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Balaji Computer Education</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="student-body">
+
+    <!-- NAVBAR -->
+    <nav class="student-navbar">
+        <a href="/student/dashboard" class="student-navbar-brand">
+            <img src="{{ url_for('static', filename='assets/Logo.png') }}" alt="Logo">
+            <div>
+                <h3>Balaji Computer Education</h3>
+                <p>& Aditya Typing Institute | Student Portal</p>
+            </div>
+        </a>
+
+        <div class="student-nav-user">
+            <span class="user-badge">ID: {{ student.student_code }}</span>
+            <span style="font-weight: 600; font-size: 0.95rem; color: #1e293b;">{{ student.name }}</span>
+            <a href="/student/logout" class="btn-nav-logout">Logout</a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <div class="student-container">
+
+        <!-- HERO BANNER -->
+        <div class="student-hero">
+            <div>
+                <h1>Welcome, {{ student.name }}! 👋</h1>
+                <p>Track your academic progress, fees, receipts, and course completion certificate.</p>
+            </div>
+            <div class="student-hero-badges">
+                <div class="hero-chip">📚 {{ student.course_name }}</div>
+                <div class="hero-chip">🕒 {{ student.batch_timing }}</div>
+                <div class="hero-chip">📅 Year: {{ student.academic_year }}</div>
+            </div>
+        </div>
+
+        <!-- KPI STATS CARDS -->
+        <div class="student-stats-grid">
+            <div class="stat-card stat-fees">
+                <div class="stat-label">Total Course Fee</div>
+                <div class="stat-value">₹{{ student.total_fee|int }}</div>
+                <div class="stat-sub">Duration: {{ student.duration }}</div>
+            </div>
+
+            <div class="stat-card stat-paid">
+                <div class="stat-label">Amount Paid</div>
+                <div class="stat-value" style="color: #10b981;">₹{{ student.fees_paid|int }}</div>
+                <div class="stat-sub">{{ student.payments|length }} payment installment(s)</div>
+            </div>
+
+            <div class="stat-card stat-due">
+                <div class="stat-label">Remaining Balance</div>
+                <div class="stat-value" style="color: {% if student.remaining_fee > 0 %}#ef4444{% else %}#10b981{% endif %};">
+                    ₹{{ student.remaining_fee|int }}
+                </div>
+                <div class="stat-sub">
+                    {% if student.remaining_fee <= 0 %}
+                    <span class="status-badge paid">Fees Fully Cleared</span>
+                    {% else %}
+                    <span class="status-badge partial">Pending Balance</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Attendance</div>
+                <div class="stat-value" style="color: {% if attendance_pct is not none and attendance_pct < 75 %}#dc2626{% else %}#009688{% endif %};">
+                    {% if attendance_pct is not none %}{{ attendance_pct }}%{% else %}N/A{% endif %}
+                </div>
+                <div class="stat-sub">
+                    {% if attendance_pct is not none %}
+                        {% if attendance_pct >= 75 %}Status: Regular & Good Standing{% else %}Status: Warning (< 75%){% endif %}
+                    {% else %}
+                        Status: Awaiting First Session
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stat-card stat-cert">
+                <div class="stat-label">Certificate</div>
+                <div class="stat-value" style="font-size: 1.25rem;">
+                    {% if cert_info %}
+                    <span style="color: #16a34a;">Issued 🎓</span>
+                    {% elif is_eligible %}
+                    <span style="color: #2563eb;">Eligible ✅</span>
+                    {% else %}
+                    <span style="color: #d97706;">In Progress ⏳</span>
+                    {% endif %}
+                </div>
+                <div class="stat-sub">
+                    {% if cert_info %}
+                    Verified No: {{ cert_info.certificate_number }}
+                    {% elif is_eligible %}
+                    Ready for Generation
+                    {% else %}
+                    Fee clearance required
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS NAVIGATION -->
+        <div class="student-nav-tabs">
+            <button class="student-tab-btn active" onclick="switchStudentTab('profileTab', this)">👤 My Profile</button>
+            <button class="student-tab-btn" onclick="switchStudentTab('courseTab', this)">📖 My Course & Batch</button>
+            <button class="student-tab-btn" onclick="switchStudentTab('feesTab', this)">💳 My Fees & Payments</button>
+            <button class="student-tab-btn" onclick="switchStudentTab('receiptsTab', this)">📄 Fee Receipts</button>
+            <button class="student-tab-btn" onclick="switchStudentTab('attendanceTab', this)">📊 Attendance</button>
+            <button class="student-tab-btn" onclick="switchStudentTab('certTab', this)">🎓 Certificate</button>
+            <button class="student-tab-btn" onclick="switchStudentTab('feeAiTab', this)">💬 AI Fee Assistant</button>
+        </div>
+
+        <!-- TAB 1: PROFILE -->
+        <div id="profileTab" class="tab-panel active">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>Student Personal Profile</h3>
+                    <span class="user-badge">{{ student.student_code }}</span>
+                </div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Full Name</label>
+                        <span>{{ student.name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Student Registration ID</label>
+                        <span>{{ student.student_code }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Date of Birth</label>
+                        <span>{{ student.dob }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Gender</label>
+                        <span>{{ student.gender }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Mobile Number</label>
+                        <span>{{ student.mobile }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Email Address</label>
+                        <span>{{ student.email or 'Registered with Institute' }}</span>
+                    </div>
+                    <div class="detail-item" style="grid-column: span 2;">
+                        <label>Residential Address</label>
+                        <span>{{ student.address or 'Kedgaon, Ahilyanagar' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Admission Date</label>
+                        <span>{{ student.admission_date or 'Active' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Center / Institute</label>
+                        <span>Balaji Computer Education & Aditya Typing Institute</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: COURSE & BATCH -->
+        <div id="courseTab" class="tab-panel">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>Course Enrollment & Curriculum</h3>
+                    <span class="status-badge paid">Active Enrollment</span>
+                </div>
+
+                <div class="detail-grid" style="margin-bottom: 24px;">
+                    <div class="detail-item">
+                        <label>Course Name</label>
+                        <span style="color: var(--primary); font-size: 1.2rem;">{{ student.course_name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Course Duration</label>
+                        <span>{{ student.duration }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Assigned Batch Timing</label>
+                        <span>{{ student.batch_timing }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Academic Year</label>
+                        <span>{{ student.academic_year }}</span>
+                    </div>
+                    {% if student.typing_mode %}
+                    <div class="detail-item">
+                        <label>Typing Speed & Mode</label>
+                        <span style="color: #d97706;">{{ student.typing_mode }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <h4 style="color: var(--primary-dark); margin: 20px 0 10px 0;">Syllabus Modules Covered:</h4>
+                <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 18px;">
+                    {% if student.course_name == 'MSCIT' %}
+                    <ul style="padding-left: 20px; line-height: 1.8; color: #334155;">
+                        <li><b>Module 1:</b> Computer Fundamentals & Operating System (Windows 11)</li>
+                        <li><b>Module 2:</b> Microsoft Word (Document Creation, Mail Merge, Formatting)</li>
+                        <li><b>Module 3:</b> Microsoft Excel (Formulas, Functions, Charts, Data Sorting)</li>
+                        <li><b>Module 4:</b> Microsoft PowerPoint (Interactive Presentations, Animations)</li>
+                        <li><b>Module 5:</b> Internet, Cyber Security, Digital Payments, and MSBTE Certification Prep</li>
+                    </ul>
+                    {% elif student.course_name == 'Computer Typing' %}
+                    <ul style="padding-left: 20px; line-height: 1.8; color: #334155;">
+                        <li><b>Module 1:</b> Home Row, Upper Row, and Bottom Row Keyboarding Drills</li>
+                        <li><b>Module 2:</b> Speed Development Techniques & Rhythm Training</li>
+                        <li><b>Module 3:</b> Speed Passages & Timed Typing Accuracy Drills ({{ student.typing_mode or '30 / 40 WPM' }})</li>
+                        <li><b>Module 4:</b> Business Letters, Statements, and GCC-TBC Exam Layout Formatting</li>
+                    </ul>
+                    {% elif student.course_name == 'Tally' %}
+                    <ul style="padding-left: 20px; line-height: 1.8; color: #334155;">
+                        <li><b>Module 1:</b> Basic & Advanced Accounting Principles & Ledger Creation</li>
+                        <li><b>Module 2:</b> TallyPrime Navigation, Company Setup, and Voucher Entries</li>
+                        <li><b>Module 3:</b> Goods & Services Tax (GST) Calculations, CGST/SGST/IGST Billing</li>
+                        <li><b>Module 4:</b> Inventory Management, Godown Transfer, and Stock Valuation</li>
+                        <li><b>Module 5:</b> Bank Reconciliation Statement (BRS), Payroll, and Balance Sheet Finalization</li>
+                    </ul>
+                    {% else %}
+                    <ul style="padding-left: 20px; line-height: 1.8; color: #334155;">
+                        <li><b>Module 1:</b> Advanced Lookups (VLOOKUP, HLOOKUP, XLOOKUP, INDEX & MATCH)</li>
+                        <li><b>Module 2:</b> Logical & Text Functions (IF, IFS, COUNTIFS, SUMIFS, CONCAT)</li>
+                        <li><b>Module 3:</b> Dynamic Multi-dimensional Pivot Tables & Slicers</li>
+                        <li><b>Module 4:</b> Power Query Data Cleaning & Transformation</li>
+                        <li><b>Module 5:</b> Interactive KPI Dashboards, Data Visualization, and Macros Introduction</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: FEES & PAYMENTS -->
+        <div id="feesTab" class="tab-panel">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>Fee Statement & Installments</h3>
+                    <button class="btn-primary-action" onclick="openFeeAssistant('Show my payment history')">💬 Ask Fee Assistant</button>
+                </div>
+
+                <div class="detail-grid" style="margin-bottom: 25px;">
+                    <div class="detail-item">
+                        <label>Total Course Fee</label>
+                        <span style="font-size: 1.25rem;">₹{{ student.total_fee|int }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Total Paid</label>
+                        <span style="font-size: 1.25rem; color: #10b981;">₹{{ student.fees_paid|int }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Remaining Dues</label>
+                        <span style="font-size: 1.25rem; color: {% if student.remaining_fee > 0 %}#dc2626{% else %}#16a34a{% endif %};">
+                            ₹{{ student.remaining_fee|int }}
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Overall Payment Status</label>
+                        <span>
+                            {% if student.remaining_fee <= 0 %}
+                            <span class="status-badge paid">Fully Paid</span>
+                            {% else %}
+                            <span class="status-badge partial">Partial Payment</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <h4 style="color: var(--primary-dark); margin: 20px 0 10px 0;">Payment Transaction History:</h4>
+                {% if student.payments %}
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Sr.</th>
+                            <th>Receipt Number</th>
+                            <th>Date</th>
+                            <th>Amount Paid</th>
+                            <th>Payment Mode</th>
+                            <th>Remarks</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in student.payments %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><b>{{ p.receipt_number }}</b></td>
+                            <td>{{ p.date }}</td>
+                            <td><b style="color: #10b981;">₹{{ p.amount|int }}</b></td>
+                            <td>{{ p.mode }}</td>
+                            <td>{{ p.remarks }}</td>
+                            <td>
+                                <a href="/student/receipt/{{ p.receipt_number }}" class="btn-secondary-action" style="padding: 4px 10px; font-size: 0.8rem;">View</a>
+                                <a href="/student/receipt/pdf/{{ p.receipt_number }}" class="btn-primary-action" style="padding: 4px 10px; font-size: 0.8rem;">PDF</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color: #64748b; font-style: italic;">No payment records found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 4: FEE RECEIPTS -->
+        <div id="receiptsTab" class="tab-panel">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>Official Fee Receipts</h3>
+                    <p style="color: #64748b; margin: 0; font-size: 0.85rem;">Download or view your certified payment receipts</p>
+                </div>
+
+                {% if student.payments %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px;">
+                    {% for p in student.payments %}
+                    <div style="border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span style="font-weight: 700; color: var(--primary);">{{ p.receipt_number }}</span>
+                            <span class="status-badge paid">PAID</span>
+                        </div>
+                        <p style="margin: 0 0 6px 0; font-size: 0.88rem; color: #475569;"><b>Date:</b> {{ p.date }}</p>
+                        <p style="margin: 0 0 6px 0; font-size: 0.88rem; color: #475569;"><b>Course:</b> {{ student.course_name }}</p>
+                        <p style="margin: 0 0 15px 0; font-size: 1.15rem; color: #166534;"><b>Amount: ₹{{ p.amount|int }}</b></p>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <a href="/student/receipt/{{ p.receipt_number }}" class="btn-secondary-action" style="flex: 1; justify-content: center;">📄 View Receipt</a>
+                            <a href="/student/receipt/pdf/{{ p.receipt_number }}" class="btn-primary-action" style="flex: 1; justify-content: center;">⬇️ Download PDF</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #64748b;">No receipts available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 5: ATTENDANCE -->
+        <div id="attendanceTab" class="tab-panel">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>Student Attendance Record</h3>
+                    <span class="status-badge {% if attendance_pct is not none and attendance_pct >= 75 %}paid{% else %}unpaid{% endif %}">
+                        Overall: {% if attendance_pct is not none %}{{ attendance_pct }}%{% else %}Not Marked Yet{% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-grid" style="margin-bottom: 25px;">
+                    <div class="detail-item">
+                        <label>Attendance Rate</label>
+                        <span style="font-size: 1.4rem; color: {% if attendance_pct is not none and attendance_pct < 75 %}#dc2626{% else %}#009688{% endif %}; font-weight: 700;">
+                            {% if attendance_pct is not none %}{{ attendance_pct }}%{% else %}--{% endif %}
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Conducted / Present</label>
+                        <span style="font-size: 1.4rem; color: #1e293b; font-weight: 600;">
+                            {{ attendance_stats.present_count if attendance_stats else 0 }} / {{ attendance_stats.total_conducted if attendance_stats else 0 }} Sessions
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Minimum Required Rate</label>
+                        <span style="font-size: 1.4rem; font-weight: 600;">75%</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Attendance Standing</label>
+                        <span>
+                            {% if attendance_pct is not none %}
+                                {% if attendance_pct >= 75 %}
+                                    <span class="status-badge paid">Compliant & Eligible</span>
+                                {% else %}
+                                    <span class="status-badge unpaid">Low Attendance Warning</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="status-badge partial">New Enrollee</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <h4 style="color: var(--primary-dark); margin: 20px 0 10px 0;">Recorded Class Sessions (Marked by Faculty):</h4>
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Sr.</th>
+                            <th>Date</th>
+                            <th>Session Subject</th>
+                            <th>Batch Timing</th>
+                            <th>Faculty Evaluator</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if attendance_records and attendance_records|length > 0 %}
+                        {% for att in attendance_records %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td style="font-weight: 600;">📅 {{ att.date }}</td>
+                            <td>{{ att.course_name }} Practical & Lab Drills</td>
+                            <td>{{ att.batch_timing }}</td>
+                            <td style="color: #64748b; font-size: 0.85rem;">👨‍🏫 {{ att.marked_by }}</td>
+                            <td>
+                                {% if att.status == 'Present' %}
+                                <span class="status-badge paid">Present</span>
+                                {% elif att.status == 'Absent' %}
+                                <span class="status-badge unpaid">Absent</span>
+                                {% else %}
+                                <span class="status-badge partial">Late</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #64748b; padding: 30px;">
+                                No day-wise attendance recorded yet for your enrollment. Faculty marks attendance on each active lecture day.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 6: CERTIFICATE -->
+        <div id="certTab" class="tab-panel">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>AI-Enabled Course Certificate</h3>
+                    {% if cert_info %}
+                    <span class="status-badge paid">Certificate Issued</span>
+                    {% elif is_eligible %}
+                    <span class="status-badge partial">Eligible for Issuance</span>
+                    {% else %}
+                    <span class="status-badge pending">In Progress</span>
+                    {% endif %}
+                </div>
+
+                <!-- Eligibility Checklist -->
+                <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 24px;">
+                    <h4 style="margin: 0 0 12px 0; color: #1e293b;">Certificate Eligibility Checklist:</h4>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span>✅</span>
+                            <span>Student Enrolled in <b>{{ student.course_name }}</b> ({{ student.student_code }})</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            {% if student.remaining_fee <= 0 %}
+                            <span>✅</span>
+                            <span>All Course Fees Cleared (Paid: ₹{{ student.fees_paid|int }} / Due: ₹0)</span>
+                            {% else %}
+                            <span>❌</span>
+                            <span style="color: #dc2626;">Fees Pending: <b>₹{{ student.remaining_fee|int }}</b> remaining balance. (Clear fees to become eligible)</span>
+                            {% endif %}
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span>✅</span>
+                            <span>Required Course Attendance Verified ({{ attendance_pct }}%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if cert_info %}
+                <div style="border: 2px solid #009688; border-radius: 12px; padding: 25px; background: #f0fdfa; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                        <div>
+                            <h3 style="margin: 0; color: #004d40;">Certificate of Completion — {{ student.course_name }}</h3>
+                            <p style="margin: 5px 0 0 0; color: #0f766e;">
+                                Certificate No: <b>{{ cert_info.certificate_number }}</b> | Verification: <b>{{ cert_info.verification_code }}</b>
+                            </p>
+                            <p style="margin: 5px 0 0 0; color: #475569; font-size: 0.9rem;">
+                                Issued On: {{ cert_info.issue_date }} | Grade: <b>{{ cert_info.grade }}</b>
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <a href="/student/certificate/view" class="btn-secondary-action">👁️ View Certificate</a>
+                            <a href="/student/certificate/pdf" class="btn-primary-action">⬇️ Download PDF Certificate</a>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #99f6e4;">
+                        <small style="color: #0f766e; font-style: italic;">"{{ cert_info.citation }}"</small>
+                    </div>
+                </div>
+                {% elif is_eligible %}
+                <div style="border: 1px solid #93c5fd; border-radius: 10px; padding: 20px; background: #eff6ff;">
+                    <h4 style="color: #1d4ed8; margin: 0 0 8px 0;">🎉 You are eligible for Course Certificate!</h4>
+                    <p style="color: #3b82f6; margin: 0 0 15px 0; font-size: 0.92rem;">
+                        You have met all academic and fee requirements. You can generate your official AI-verified certificate now:
+                    </p>
+                    <a href="/student/certificate/generate" class="btn-primary-action">Generate My Certificate Now →</a>
+                </div>
+                {% else %}
+                <div style="border: 1px solid #fca5a5; border-radius: 10px; padding: 20px; background: #fff1f2;">
+                    <h4 style="color: #be123c; margin: 0 0 6px 0;">Certificate In Progress</h4>
+                    <p style="color: #e11d48; margin: 0; font-size: 0.9rem;">
+                        To be eligible for your certificate, please clear the remaining fee balance of <b>₹{{ student.remaining_fee|int }}</b> at the institute office.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 7: AI FEE ASSISTANT (EMBEDDED VIEW) -->
+        <div id="feeAiTab" class="tab-panel">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>AI Fee & Receipt Assistant</h3>
+                    <span class="status-badge paid">Connected to PostgreSQL</span>
+                </div>
+                <p style="color: #64748b; margin-bottom: 20px;">
+                    Our AI assistant is connected directly to your official enrollment and payment records. Ask questions below or use the quick buttons:
+                </p>
+
+                <!-- Quick Prompts inside Tab -->
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;">
+                    <button class="suggestion-chip" onclick="askEmbeddedChat('How much fee do I have to pay?')">How much fee do I have to pay?</button>
+                    <button class="suggestion-chip" onclick="askEmbeddedChat('How much have I paid?')">How much have I paid?</button>
+                    <button class="suggestion-chip" onclick="askEmbeddedChat('What is my remaining fee?')">What is my remaining fee?</button>
+                    <button class="suggestion-chip" onclick="askEmbeddedChat('Show my payment history')">Show my payment history</button>
+                    <button class="suggestion-chip" onclick="askEmbeddedChat('Give me my latest fee receipt')">Give me my latest fee receipt</button>
+                </div>
+
+                <div id="embeddedChatBox" style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; height: 380px; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px;">
+                    <div class="chat-bubble bot">
+                        <p>Hello <b>{{ student.name }}</b>! I am your <b>AI Fee Assistant</b>.</p>
+                        <p>Your current course is <b>{{ student.course_name }}</b>. How can I help you with your fees or receipts today?</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="embeddedInput" placeholder="Type a fee question (e.g., 'What is my remaining balance?')..." style="flex: 1; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; outline: none;" onkeydown="if(event.key === 'Enter') sendEmbeddedMsg()">
+                    <button class="btn-primary-action" onclick="sendEmbeddedMsg()">Send</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FLOATING AI FEE ASSISTANT (FEATURE 1) -->
+    <!-- ========================================== -->
+    <button class="chatbot-toggler" onclick="toggleFeeChatbot()" title="AI Fee Assistant">
+        <span class="chat-icon">💬</span>
+        <span class="close-icon">✕</span>
+    </button>
+    <div class="chatbot-badge-label" id="feeChatLabel" onclick="toggleFeeChatbot()">AI Fee Assistant 💬</div>
+
+    <div class="chatbot-window" id="feeChatWindow">
+        <div class="chatbot-header">
+            <div class="chatbot-header-info">
+                <div class="chatbot-avatar">🤖</div>
+                <div class="chatbot-title">
+                    <h4>AI Fee Assistant</h4>
+                    <p><span class="status-dot"></span> Live DB Connected</p>
+                </div>
+            </div>
+            <button class="chatbot-close-btn" onclick="toggleFeeChatbot()">✕</button>
+        </div>
+
+        <div class="chatbot-messages" id="floatingMessages">
+            <div class="chat-bubble bot">
+                <p>Hello <b>{{ student.name }}</b>! 👋</p>
+                <p>I am your personal AI Fee Assistant. How can I assist you with your fees, balance, or receipts?</p>
+            </div>
+        </div>
+
+        <!-- Quick suggestions chips -->
+        <div class="chat-suggestions" id="floatingSuggestions">
+            <button class="suggestion-chip" onclick="sendQuickFeeMsg('How much do I have to pay?')">How much do I have to pay?</button>
+            <button class="suggestion-chip" onclick="sendQuickFeeMsg('Show payment history')">Show payment history</button>
+            <button class="suggestion-chip" onclick="sendQuickFeeMsg('Show remaining fees')">Show remaining fees</button>
+            <button class="suggestion-chip" onclick="sendQuickFeeMsg('Get latest receipt')">Get latest receipt</button>
+        </div>
+
+        <div class="chatbot-input-area">
+            <input type="text" id="floatingFeeInput" placeholder="Type your fee question..." onkeydown="if(event.key === 'Enter') sendFloatingFeeMsg()">
+            <button class="chatbot-send-btn" onclick="sendFloatingFeeMsg()">➤</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        function switchStudentTab(tabId, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.student-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function toggleFeeChatbot() {
+            const win = document.getElementById('feeChatWindow');
+            const toggler = document.querySelector('.chatbot-toggler');
+            const label = document.getElementById('feeChatLabel');
+            win.classList.toggle('open');
+            toggler.classList.toggle('active');
+            if (win.classList.contains('open')) {
+                label.style.display = 'none';
+            } else {
+                label.style.display = 'block';
+            }
+        }
+
+        function openFeeAssistant(initialQuery) {
+            const win = document.getElementById('feeChatWindow');
+            if (!win.classList.contains('open')) toggleFeeChatbot();
+            if (initialQuery) sendQuickFeeMsg(initialQuery);
+        }
+
+        function sendQuickFeeMsg(text) {
+            const input = document.getElementById('floatingFeeInput');
+            input.value = text;
+            sendFloatingFeeMsg();
+        }
+
+        async function sendFloatingFeeMsg() {
+            const input = document.getElementById('floatingFeeInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            const container = document.getElementById('floatingMessages');
+            
+            // Append user message
+            const userBubble = document.createElement('div');
+            userBubble.className = 'chat-bubble user';
+            userBubble.innerText = query;
+            container.appendChild(userBubble);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Typing indicator
+            const typingBubble = document.createElement('div');
+            typingBubble.className = 'chat-bubble bot';
+            typingBubble.innerHTML = '<div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+            container.appendChild(typingBubble);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat/fee', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: query })
+                });
+                const data = await res.json();
+                container.removeChild(typingBubble);
+
+                const botBubble = document.createElement('div');
+                botBubble.className = 'chat-bubble bot';
+                
+                // Format markdown bold/newlines
+                let formatted = data.reply.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br/>');
+                botBubble.innerHTML = formatted;
+
+                if (data.buttons && data.buttons.length > 0) {
+                    const btnContainer = document.createElement('div');
+                    btnContainer.style.marginTop = '8px';
+                    data.buttons.forEach(b => {
+                        const a = document.createElement('a');
+                        a.href = b.url;
+                        a.className = 'chat-action-btn';
+                        a.innerText = b.label;
+                        btnContainer.appendChild(a);
+                    });
+                    botBubble.appendChild(btnContainer);
+                }
+
+                container.appendChild(botBubble);
+                container.scrollTop = container.scrollHeight;
+
+                // Update suggestion chips
+                if (data.suggestions && data.suggestions.length > 0) {
+                    const sugBox = document.getElementById('floatingSuggestions');
+                    sugBox.innerHTML = '';
+                    data.suggestions.forEach(s => {
+                        const btn = document.createElement('button');
+                        btn.className = 'suggestion-chip';
+                        btn.innerText = s;
+                        btn.onclick = () => sendQuickFeeMsg(s);
+                        sugBox.appendChild(btn);
+                    });
+                }
+            } catch (err) {
+                container.removeChild(typingBubble);
+                const botBubble = document.createElement('div');
+                botBubble.className = 'chat-bubble bot';
+                botBubble.innerText = 'Unable to reach the fee assistant server right now. Please try again.';
+                container.appendChild(botBubble);
+            }
+        }
+
+        // Embedded Chat logic
+        function askEmbeddedChat(text) {
+            const input = document.getElementById('embeddedInput');
+            input.value = text;
+            sendEmbeddedMsg();
+        }
+
+        async function sendEmbeddedMsg() {
+            const input = document.getElementById('embeddedInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            const container = document.getElementById('embeddedChatBox');
+            const userBubble = document.createElement('div');
+            userBubble.className = 'chat-bubble user';
+            userBubble.innerText = query;
+            container.appendChild(userBubble);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat/fee', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: query })
+                });
+                const data = await res.json();
+
+                const botBubble = document.createElement('div');
+                botBubble.className = 'chat-bubble bot';
+                let formatted = data.reply.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br/>');
+                botBubble.innerHTML = formatted;
+
+                if (data.buttons && data.buttons.length > 0) {
+                    const btnContainer = document.createElement('div');
+                    btnContainer.style.marginTop = '8px';
+                    data.buttons.forEach(b => {
+                        const a = document.createElement('a');
+                        a.href = b.url;
+                        a.className = 'chat-action-btn';
+                        a.innerText = b.label;
+                        btnContainer.appendChild(a);
+                    });
+                    botBubble.appendChild(btnContainer);
+                }
+
+                container.appendChild(botBubble);
+                container.scrollTop = container.scrollHeight;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>

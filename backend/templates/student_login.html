@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | Balaji Computer Education & Aditya Typing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="student-body auth-page">
+
+    <div class="auth-card" style="max-width: 440px;">
+        <div class="auth-header">
+            <a href="/">
+                <img src="{{ url_for('static', filename='assets/Logo.png') }}" alt="Logo">
+            </a>
+            <h2>Student Portal Login</h2>
+            <p>Access your courses, fees, receipts, and certificates</p>
+        </div>
+
+        {% if error %}
+        <div class="auth-alert auth-alert-error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="auth-alert auth-alert-success">
+            {{ success }}
+        </div>
+        {% endif %}
+
+        <form action="/student/login" method="POST">
+            <div class="form-group">
+                <label for="username">Student ID / Username / Mobile</label>
+                <input type="text" id="username" name="username" placeholder="e.g. BCE-0006 or 9393909090" required autofocus value="{{ request.form.get('username', '') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+
+            <div class="auth-actions">
+                <button type="submit" class="btn-auth-submit">Login to Dashboard</button>
+            </div>
+        </form>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+            <a href="/student/forgot-password" style="font-size: 0.82rem; color: #64748b; text-decoration: none;">Forgot Password?</a>
+            <a href="/student/register" style="font-size: 0.85rem; color: #009688; font-weight: 600; text-decoration: none;">New Registration →</a>
+        </div>
+
+        <div class="auth-links" style="margin-top: 25px; border-top: 1px solid #f1f5f9; padding-top: 18px;">
+            <a href="/faculty/login" style="color: #4f46e5; font-weight: 600;">Faculty Login</a> &nbsp;|&nbsp;
+            <a href="/login" style="color: #64748b;">Admin Login</a> &nbsp;|&nbsp; 
+            <a href="/" style="color: #64748b;">← Back to Home</a>
+        </div>
+    </div>
+
+</body>
+</html>
