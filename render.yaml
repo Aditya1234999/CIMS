@@ -1,0 +1,23 @@
+databases:
+  - name: institute-db
+    databaseName: institute_db
+    user: institute_user
+    plan: free
+
+services:
+  - type: web
+    name: institute-management
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: institute-db
+          property: connectionString
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false

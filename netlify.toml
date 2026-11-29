@@ -1,0 +1,40 @@
+[build]
+  publish = "frontend"
+
+[[redirects]]
+  from = "/home.html"
+  to = "/index.html"
+  status = 301
+
+# If you host the Flask backend separately (e.g. on Render, Railway, or Fly.io),
+# uncomment the rules below and replace https://YOUR-FLASK-BACKEND-URL with your live backend URL:
+#
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://YOUR-FLASK-BACKEND-URL/api/:splat"
+#   status = 200
+#   force = true
+#
+# [[redirects]]
+#   from = "/login"
+#   to = "https://YOUR-FLASK-BACKEND-URL/login"
+#   status = 200
+#   force = true
+#
+# [[redirects]]
+#   from = "/student/*"
+#   to = "https://YOUR-FLASK-BACKEND-URL/student/:splat"
+#   status = 200
+#   force = true
+#
+# [[redirects]]
+#   from = "/faculty/*"
+#   to = "https://YOUR-FLASK-BACKEND-URL/faculty/:splat"
+#   status = 200
+#   force = true
+#
+# [[redirects]]
+#   from = "/dashboard"
+#   to = "https://YOUR-FLASK-BACKEND-URL/dashboard"
+#   status = 200
+#   force = true
